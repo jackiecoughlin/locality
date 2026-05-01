@@ -1,0 +1,101 @@
+# CS40HW3 README
+
+## Authors
+- Name: [Bryan Cho, Jackie Coughlin]
+- CS Login: bcho01, jcough05
+
+## Acknowledgements
+We would like to acknowledge the help received from:
+- Ben, Dan, Siara, Gabby
+
+## Implementation Status
+Everything implemented correctly; including extra credit 
+- [a2plain.c] Implemented correctly 
+- [uarray2b.h] Implemented correctly 
+- [uarray2b.c] Implemented correctly 
+- [ppmtrans.c] Implemented correctly; including extra credit
+
+## Architecture of our solutions 
+- used suggested architecture from spec for UArray2b 
+- ppmtrans: In main, the program parses command-line arguments and opens the 
+input file or used stdin. In main, after the command-line has been parsed and 
+file has been opened, the program reads the input PPM image using Pnm_ppmread. 
+If a time file name has been provided, the timer starts and the program 
+performs the specified transformation depending on what rotation is 
+(0, 90, 180, etc). After the image transformation function is performed, the
+timer is stopped (if already started) and the transformed image is read out 
+to stdout using Pnm_ppmwrite. Lastly, memory is freed for images and arrays 
+and we ensure there are no memory leaks. 
+
+## Part E
++----------------------+-----------------------------------------------------------+
+|                      | Erosion                                                   |            
++----------------------+-----------------------------------------------------------+
+| sizes of images      | 458px X 816px                                             | 
++----------------------+-----------------------------------------------------------+
+| total CPU time       | Blocked: 0: 771,121,106 90: 883,858,663 180: 981,596,088  |
+| (in nanoseconds)     | Row: 0: 512,673,282 90: 629,337,891 180: 736,302,878      |
+|                      | Col: 0: 665,125,172 90: 789,074,828 180: 884,427,392      |
++----------------------+-----------------------------------------------------------+
+| time per input pixel | Blocked: 0: 2,063 90: 2,365 180: 2,626                    |
+| (in nanoseconds)     | Row: 0: 1,372 90: 1,684 180: 1,970                        |
+|                      | Col: 0: 1,780 90: 2,111 180: 2,367                        |
++----------------------+-----------------------------------------------------------+
+
++----------------------+-----------------------------------------------------------------+
+|                      | Segfault                                                        |            
++----------------------+-----------------------------------------------------------------+
+| sizes of images      | 722px X 1138px                                                  | 
++----------------------+-----------------------------------------------------------------+
+| total CPU time       | Blocked: 0: 1,656,346,321 90: 1,928,670,875 180: 2,156,302,702  | 
+| (in nanoseconds)     | Row: 0: 1,165,038,988 90: 1,581,369,665 180: 1,875,741,463      |
+|                      | Col: 0: 1,500,128,386 90: 1,904,132,975 180: 2,243,248,400      |
++----------------------+-----------------------------------------------------------------+
+| time per input pixel | Blocked: 0: 2,016 90: 2,347 180: 2,624                          |
+| (in nanoseconds)     | Row: 0: 1,418 90: 1,925 180: 2,283                              |
+|                      | Col: 0: 1,826 90: 2,317 180: 2,730                               |
++----------------------+-----------------------------------------------------------------+
+
+computer: (ran on lab computer)
+name: intel core I7 
+model: 165
+CPU type: intel; cpu family 6; i7-10700T
+clock rate: 2.0 Gigahertz 
+
+What we noticed: 
+    
+    Generally, it seemed that block major was the slowest, column major was the
+second fastest, and row major was the fastest. Between column major and row
+major, row major was much faster because of locality. Row major has better
+locality because it is reading through the file in the way the image is stored. 
+The file is stored row by row, so it takes a lot longer to read in the file if 
+we use column major since when we try to store it in the cache using column 
+major, we get a lot of misses, only the first element that gets stored. 
+So, for sure, reading is faster for row major vs column major. For writing, the
+difference between row major and column major should not have any differences
+since we are directly accessing the element in a certain index to write it in
+the new 2D array we initialized. 
+    Blocked Major was surprisingly very slow, but the reason for this is most
+likely due to the implementation that we provided for blocked major. Blocked
+major, in practice, should be as fast as row major because it is reading in
+the file the same way the pixels of the image is stored. However, because we
+use a quadruple for loop within our implementation for the uarray2b.c mapping
+function, our time is very slow. We also see that the total time difference
+gets much bigger as there are more pixels, which is exactly what we expect
+if there are more pixels when comparing between an O(n^2) time complexity and
+a O(n^4) time complexity. Thus because of this, it is unfair to compare the 
+plain vs blocked methods since the best implementation for the blocked data
+structure wasn't implemented. 
+    ***IMPORTANT***
+    Interestingly, the 90 degree rotation was faster than the 180 degree 
+rotation. This is partly because with a larger rotation, there will be 
+more misses stored on the cache and that's was the time increases. As 
+the rotation increases in size, there will be more misses on the cache, 
+and thus more misses the program is dealing with, the less efficient it 
+will run. Moreover, the locality becomes worse as the rotation size 
+increases. Since values are being accessed through pointers, this makes 
+the defficiencies of the program even worse due to accessing the 
+data through address and having to dereference. 
+
+## Time Spent
+30 hours 
